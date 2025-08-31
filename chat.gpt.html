@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini AI Chatbot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .chat-container {
+            width: 100%;
+            max-width: 900px;
+            height: 85vh;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .chat-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .chat-header img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .header-text h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .header-text p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .api-key-container {
+            padding: 15px 20px;
+            background-color: #f5f7ff;
+            display: flex;
+            gap: 10px;
+            border-bottom: 1px solid #e0e0e0;
+            align-items: center;
+        }
+        
+        .api-key-container .key-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: #4caf50;
+            font-weight: 500;
+        }
+        
+        .api-key-container .key-status i {
+            font-size: 1.1rem;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .message {
+            max-width: 75%;
+            padding: 15px 20px;
+            border-radius: 18px;
+            line-height: 1.5;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .received {
+            align-self: flex-start;
+            background-color: #f0f4ff;
+            border-bottom-left-radius: 5px;
+            color: #333;
+        }
+        
+        .sent {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .error {
+            align-self: flex-start;
+            background-color: #ffebee;
+            border-bottom-left-radius: 5px;
+            color: #c62828;
+        }
+        
+        .message-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+        
+        .typing-indicator {
+            align-self: flex-start;
+            background-color: #f0f4ff;
+            padding: 15px 20px;
+            border-radius: 18px;
+            display: none;
+            margin-bottom: 10px;
+        }
+        
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            background-color: #6e8efb;
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0 2px;
+            animation: typing 1s infinite;
+        }
+        
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        .chat-input {
+            padding: 20px;
+            background-color: #f5f7ff;
+            display: flex;
+            gap: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 1px solid #d0d5dd;
+            border-radius: 30px;
+            font-size: 1rem;
+            outline: none;
+        }
+        
+        .chat-input button {
+            width: 55px;
+            height: 55px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .chat-input button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(110, 142, 251, 0.4);
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes typing {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .chat-container {
+                height: 95vh;
+                border-radius: 15px;
+            }
+            
+            .message {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='30' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='100' r='42' fill='%236e8efb'/%3E%3Ccircle cx='35' cy='35' r='5' fill='%236e8efb'/%3E%3Ccircle cx='65' cy='35' r='5' fill='%236e8efb'/%3E%3Cpath d='M35 55 Q50 65 65 55' stroke='%236e8efb' stroke-width='3' fill='none'/%3E%3C/svg%3E" alt="Gemini AI">
+            <div class="header-text">
+                <h1>Gemini AI Assistant</h1>
+                <p>Powered by Google's Gemini API</p>
+            </div>
+        </div>
+        
+        <div class="api-key-container">
+            <div class="key-status">
+                <i class="fas fa-check-circle"></i>
+                <span>API Key Loaded Successfully</span>
+            </div>
+        </div>
+        
+        <div class="chat-messages" id="chat-messages">
+            <div class="message received">
+                <p>Hello! I'm your AI assistant powered by Google's Gemini. I'm connected and ready to answer your questions!</p>
+                <div class="message-info">
+                    <span>Gemini AI</span>
+                    <span id="current-time"></span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="typing-indicator" id="typing-indicator">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        
+        <div class="chat-input">
+            <input type="text" id="user-input" placeholder="Type your message here...">
+            <button id="send-button">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const currentTimeElement = document.getElementById('current-time');
+        
+        // Set current time
+        const now = new Date();
+        const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        currentTimeElement.textContent = timeString;
+        
+        // API Configuration
+        const API_KEY = 'AIzaSyBqSQsD5O3V_srTbLty8xd69n_6l2HYnes';
+        const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent';
+        
+        // State variables
+        let conversationHistory = [];
+        
+        // Event Listeners
+        sendButton.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        // Send message function
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+            
+            // Add user message to chat
+            addMessage(message, 'sent');
+            userInput.value = '';
+            
+            // Show typing indicator
+            typingIndicator.style.display = 'flex';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            try {
+                // Call the Gemini API
+                const response = await fetchGeminiResponse(message);
+                
+                // Hide typing indicator
+                typingIndicator.style.display = 'none';
+                
+                // Add AI response to chat
+                addMessage(response, 'received');
+            } catch (error) {
+                // Hide typing indicator
+                typingIndicator.style.display = 'none';
+                
+                // Show error message
+                addMessage("Sorry, I'm having trouble connecting to the API. Please try again later.", 'error');
+                console.error("API Error:", error);
+                
+                // Try fallback response
+                setTimeout(() => {
+                    addMessage("Since the API isn't responding, here's a general answer: " + generateFallbackResponse(message), 'received');
+                }, 1000);
+            }
+        }
+        
+        // Fetch response from Gemini API
+        async function fetchGeminiResponse(userMessage) {
+            // Add user message to conversation history
+            conversationHistory.push({role: 'user', parts: [{text: userMessage}]});
+            
+            // Prepare the request payload
+            const requestBody = {
+                contents: conversationHistory,
+                generationConfig: {
+                    temperature: 0.7,
+                    topK: 40,
+                    topP: 0.95,
+                    maxOutputTokens: 1024,
+                }
+            };
+            
+            // Make the API request
+            const response = await fetch(`${API_URL}?key=${API_KEY}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestBody)
+            });
+            
+            if (!response.ok) {
+                const errorData = await response.json();
+                console.error("API Error Details:", errorData);
+                throw new Error(`API request failed with status ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            // Extract the response text
+            const responseText = data.candidates[0].content.parts[0].text;
+            
+            // Add AI response to conversation history
+            conversationHistory.push({role: 'model', parts: [{text: responseText}]});
+            
+            return responseText;
+        }
+        
+        // Generate fallback response when API fails
+        function generateFallbackResponse(userMessage) {
+            const lowerCaseMessage = userMessage.toLowerCase();
+            
+            if (lowerCaseMessage.includes('hello') || lowerCaseMessage.includes('hi')) {
+                return "Hello there! How can I assist you today?";
+            } else if (lowerCaseMessage.includes('how are you')) {
+                return "I'm just a digital assistant, but I'm functioning perfectly! How can I help you?";
+            } else if (lowerCaseMessage.includes('weather')) {
+                return "I don't have real-time weather data access in this demo. In a full implementation, I could connect to weather APIs for accurate information.";
+            } else if (lowerCaseMessage.includes('science') || lowerCaseMessage.includes('physics')) {
+                return "Science is a systematic enterprise that builds and organizes knowledge in the form of testable explanations and predictions about the universe.";
+            } else if (lowerCaseMessage.includes('history')) {
+                return "History is the study of the past, particularly how it relates to humans. It's often described as both a science and a humanity.";
+            } else if (lowerCaseMessage.includes('programming') || lowerCaseMessage.includes('code')) {
+                return "Programming is the process of creating a set of instructions that tell a computer how to perform a task. I can help explain programming concepts, algorithms, or even help debug code!";
+            } else if (lowerCaseMessage.includes('biology')) {
+                return "Biology is the natural science that studies life and living organisms, including their physical structure, chemical processes, molecular interactions, physiological mechanisms, development and evolution.";
+            } else {
+                return "I'd be happy to help with that. In a full implementation with the Gemini API, I would provide a detailed, knowledgeable response based on my training data.";
+            }
+        }
+        
+        // Add message to chat
+        function addMessage(text, type) {
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('message', type);
+            
+            const messageText = document.createElement('p');
+            messageText.textContent = text;
+            
+            const messageInfo = document.createElement('div');
+            messageInfo.classList.add('message-info');
+            
+            const sender = document.createElement('span');
+            sender.textContent = type === 'sent' ? 'You' : 'Gemini AI';
+            
+            const timestamp = document.createElement('span');
+            timestamp.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            messageInfo.appendChild(sender);
+            messageInfo.appendChild(timestamp);
+            
+            messageElement.appendChild(messageText);
+            messageElement.appendChild(messageInfo);
+            
+            chatMessages.appendChild(messageElement);
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // Initial welcome message after a short delay
+        setTimeout(() => {
+            addMessage("I can help answer questions, provide information, generate ideas, and much more. What would you like to know?", 'received');
+        }, 1000);
+    </script>
+</body>
+</html>
